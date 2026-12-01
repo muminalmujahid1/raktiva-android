@@ -1,0 +1,15 @@
+{
+  "name": "raktiva-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build files for the RAKTIVA Android app (Capacitor)",
+  "dependencies": {
+    "@capacitor/android": "8.4.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.4.3",
+    "sharp": "0.35.6"
+  }
+}

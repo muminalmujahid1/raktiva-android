@@ -1,0 +1,16 @@
+{
+  "appId": "com.yumnela.raktiva",
+  "appName": "RAKTIVA",
+  "webDir": "www",
+  "backgroundColor": "#0b1b3a",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}
