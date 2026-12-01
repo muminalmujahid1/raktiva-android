@@ -5,7 +5,9 @@
   "backgroundColor": "#0b1b3a",
   "server": {
     "androidScheme": "https",
-    "hostname": "localhost"
+    "url": "https://muminalmujahid1.github.io",
+    "appStartPath": "/raktiva/",
+    "errorPath": "offline.html"
   },
   "plugins": {
     "SystemBars": {
