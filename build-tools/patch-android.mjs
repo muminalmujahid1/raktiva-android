@@ -1,5 +1,5 @@
 // Applies RAKTIVA settings to the freshly generated android/ project.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const APP_ID = 'com.yumnela.raktiva';
 const versionCode = Number(process.env.VERSION_CODE || 1);
@@ -61,12 +61,15 @@ writeFileSync(`${MAIN}/res/values/styles.xml`, `<?xml version="1.0" encoding="ut
     </style>
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/raktiva_navy</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="windowSplashScreenBackground">#f7f5ef</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
 `);
 
+mkdirSync(`${MAIN}/res/drawable-nodpi`, { recursive: true });
+copyFileSync('build-tools/splash_full.jpg', `${MAIN}/res/drawable-nodpi/splash_full.jpg`);
 copyFileSync('build-tools/MainActivity.java', `${MAIN}/java/com/yumnela/raktiva/MainActivity.java`);
 console.log(`Android project patched. versionName=${versionName} versionCode=${versionCode}`);

@@ -8,10 +8,15 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -61,6 +66,10 @@ public class MainActivity extends BridgeActivity {
 
         setupSystemBars();
 
+        if (savedInstanceState == null && getBridge() != null) {
+            showOpeningScreen();
+        }
+
         if (getBridge() != null) {
             getBridge().getWebView().setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
                 @Override
@@ -84,6 +93,43 @@ public class MainActivity extends BridgeActivity {
             deleteCapturedPhotos();
         }
         super.onDestroy();
+    }
+
+    /** Full-screen opening picture, shown until the website has loaded (1.5 to 6 seconds). */
+    private void showOpeningScreen() {
+        final ViewGroup screen = (ViewGroup) getWindow().getDecorView();
+        final ImageView picture = new ImageView(this);
+        picture.setImageResource(R.drawable.splash_full);
+        picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        picture.setClickable(true);
+        screen.addView(picture, new ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final long start = SystemClock.elapsedRealtime();
+        final Handler handler = new Handler(Looper.getMainLooper());
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                long shown = SystemClock.elapsedRealtime() - start;
+                boolean loaded = getBridge().getWebView().getProgress() >= 100;
+                if ((loaded && shown >= 1500) || shown >= 6000) {
+                    setDarkBarIcons(false);
+                    picture.animate().alpha(0f).setDuration(300)
+                        .withEndAction(() -> screen.removeView(picture));
+                } else {
+                    setDarkBarIcons(true);
+                    handler.postDelayed(this, 100);
+                }
+            }
+        });
+    }
+
+    /** Dark icons on the light opening picture, white icons on the navy app bars. */
+    private void setDarkBarIcons(boolean dark) {
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(dark);
+        controller.setAppearanceLightNavigationBars(dark);
     }
 
     /** Navy status/navigation bars, and keep the page clear of the bars and the keyboard. */
